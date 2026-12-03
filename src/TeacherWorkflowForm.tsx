@@ -39,6 +39,8 @@ interface TrimestreSequence {
 interface Trimestre {
   id_trimestre: string;
   numero_trimestre: number;
+  numero_lot: number | null;
+  libelle_lot?: string | null;
   sequences?: TrimestreSequence[];
 }
 
@@ -324,7 +326,7 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
   );
 
   const currentTrimesterName = currentTrimesterObj
-    ? `Trimestre ${currentTrimesterObj.numero_trimestre}`
+    ? `Trimestre ${currentTrimesterObj.numero_lot} / Séquence ${currentTrimesterObj.numero_trimestre}`
     : '';
 
   // Connexion de l'enseignant
@@ -437,7 +439,7 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                   <div className="bg-[#eef2f9]/50 p-4 rounded-xl border border-[#d6e0f1] space-y-2">
                     <label className="flex items-center space-x-2 text-sm font-bold text-[#0B1F4B]">
                       <Calendar className="w-4 h-4 text-[#C9A227]" />
-                      <span>Trimestre</span>
+                      <span>Séquence</span>
                     </label>
 
                     <select
@@ -447,7 +449,7 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                       className="w-full px-3 py-2.5 bg-white rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A227]"
                     >
                       <option value="" disabled>
-                        -- Choisir le trimestre --
+                        Choisir une séquence
                       </option>
 
                       {trimesters.map((t) => (
@@ -455,7 +457,7 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                           key={t.id_trimestre}
                           value={t.id_trimestre}
                         >
-                          Trimestre {t.numero_trimestre}
+                          Trimestre {t.numero_lot} Séquence {t.numero_trimestre}
                         </option>
                       ))}
                     </select>
@@ -480,7 +482,7 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                       className="w-full px-3 py-2.5 bg-white rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A227]"
                     >
                       <option value="" disabled>
-                        -- Choisir votre nom --
+                         Choisir votre nom 
                       </option>
 
                       {teachers.map((t) => (
@@ -514,7 +516,7 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                     className="w-full px-3 py-2.5 bg-white rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A227]"
                   >
                     <option value="" disabled>
-                      -- Choisir le niveau --
+                       Choisir le niveau 
                     </option>
 
                     {levels.map((level) => (
@@ -560,7 +562,7 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                             ? 'Chargement des matières...'
                             : availableSubjects.length === 0
                               ? 'Aucune matière commune pour ce niveau'
-                              : '-- Choisir la matière --'}
+                              : ' Choisir la matière '}
                     </option>
 
                     {availableSubjects.map((s) => (
@@ -603,7 +605,7 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                           ? 'Sélectionnez d’abord une matière'
                           : filteredClasses.length === 0
                             ? 'Aucune classe disponible pour ce niveau'
-                            : '-- Choisir la classe --'}
+                            : ' Choisir la classe '}
                     </option>
 
                     {filteredClasses.map((c) => (
@@ -644,11 +646,10 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                   <button
                     type="submit"
                     disabled={!isFormComplete}
-                    className={`px-8 py-3 rounded-xl font-bold flex items-center space-x-2 transition-all shadow-md ${
-                      isFormComplete
+                    className={`px-8 py-3 rounded-xl font-bold flex items-center space-x-2 transition-all shadow-md ${isFormComplete
                         ? 'bg-[#C9A227] hover:bg-[#b08e20] text-[#0B1F4B] cursor-pointer'
                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                    }`}
+                      }`}
                   >
                     <span>Valider et continuer</span>
                     <ArrowRight className="w-4 h-4" />
@@ -667,9 +668,8 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                 exit={{ opacity: 0, x: 20 }}
                 transition={{ duration: 0.3 }}
                 onSubmit={handleLoginSubmit}
-                className={`space-y-6 max-w-md mx-auto ${
-                  shake ? 'animate-bounce' : ''
-                }`}
+                className={`space-y-6 max-w-md mx-auto ${shake ? 'animate-bounce' : ''
+                  }`}
               >
 
                 <div>
@@ -767,11 +767,10 @@ export const TeacherWorkflowForm: React.FC<TeacherWorkflowFormProps> = ({
                   <button
                     type="submit"
                     disabled={loadingLogin || !password}
-                    className={`px-7 py-3 rounded-xl font-bold flex items-center space-x-2 transition-all shadow-md ${
-                      password && !loadingLogin
+                    className={`px-7 py-3 rounded-xl font-bold flex items-center space-x-2 transition-all shadow-md ${password && !loadingLogin
                         ? 'bg-[#C9A227] hover:bg-[#b08e20] text-[#0B1F4B] cursor-pointer'
                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                    }`}
+                      }`}
                   >
                     {loadingLogin && (
                       <Loader2 className="w-4 h-4 animate-spin mr-1" />

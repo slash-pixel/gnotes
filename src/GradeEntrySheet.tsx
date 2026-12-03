@@ -71,6 +71,8 @@ interface Matiere {
 interface TrimestreGroup {
   id_trimestre: string;
   numero_trimestre: number;
+  numero_lot: number | null;
+  libelle_lot?: string | null;
   libelle_trimestre: string;
   sequences: {
     id_sequence: string;
@@ -174,8 +176,8 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
   const ccLocked = colonnes?.cc.est_verrouille ?? false;
   const evaLocked = colonnes?.eva.est_verrouille ?? false;
 
-  const libelleCC = colonnes?.cc.libelle ?? 'CC';
-  const libelleEva = colonnes?.eva.libelle ?? 'Éva de niveau';
+const libelleCC = 'Éval-1';
+const libelleEva = 'Éval-2';
 
   // 0. Garantir que fetchApi utilise le token reçu
   useEffect(() => {
@@ -661,11 +663,10 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
 
   const badge = (verrouille: boolean, libelle: string) => (
     <span
-      className={`text-xs px-3 py-1 rounded-full font-semibold border flex items-center gap-1.5 ${
-        verrouille
+      className={`text-xs px-3 py-1 rounded-full font-semibold border flex items-center gap-1.5 ${verrouille
           ? 'bg-rose-500/20 text-rose-200 border-rose-400/40'
           : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
-      }`}
+        }`}
     >
       {verrouille
         ? <Lock className="w-3.5 h-3.5" />
@@ -687,10 +688,9 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
   }
 
   const inputClass = (verrouille: boolean) =>
-    `w-28 text-center font-bold rounded-xl py-2 shadow-sm text-sm transition ${
-      verrouille
-        ? 'bg-slate-100 text-slate-500 border border-slate-300 cursor-not-allowed'
-        : 'bg-white text-slate-900 border border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500'
+    `w-28 text-center font-bold rounded-xl py-2 shadow-sm text-sm transition ${verrouille
+      ? 'bg-slate-100 text-slate-500 border border-slate-300 cursor-not-allowed'
+      : 'bg-white text-slate-900 border border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500'
     }`;
 
   return (
@@ -725,7 +725,7 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
 
             <div>
               <label className="block text-[10px] font-bold text-amber-300 uppercase mb-1">
-                Classe
+                Séquence
               </label>
 
               <select
@@ -737,7 +737,7 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
                 }}
                 className="w-full bg-white text-slate-900 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400"
               >
-                <option value="">-- Choisir une classe --</option>
+                <option value=""> Choisir une classe </option>
                 {classes.map(c => (
                   <option key={c.id_classe} value={c.id_classe}>
                     {c.nom_classe}
@@ -760,7 +760,7 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
                 disabled={!selectedClasse}
                 className="w-full bg-white text-slate-900 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:opacity-50"
               >
-                <option value="">-- Choisir une matière --</option>
+                <option value=""> Choisir une matière </option>
                 {matieres.map(m => (
                   <option key={m.id_matiere} value={m.id_matiere}>
                     {m.libelle_matiere} (Coef {m.coefficient})
@@ -782,12 +782,12 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
                 }}
                 className="w-full bg-white text-slate-900 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400"
               >
-                <option value="">-- Choisir un trimestre --</option>
-                {trimestres.map(t => (
-                  <option key={t.id_trimestre} value={t.id_trimestre}>
-                    {t.libelle_trimestre}
-                  </option>
-                ))}
+<option value=""> Choisir une séquence </option>
+{trimestres.map(t => (
+  <option key={t.id_trimestre} value={t.id_trimestre}>
+    Trimestre {t.numero_lot} — Séquence {t.numero_trimestre}
+  </option>
+))}
               </select>
             </div>
           </div>
@@ -892,13 +892,12 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
 
         {/* NOTIFICATIONS */}
         {notification && (
-          <div className={`p-4 text-xs flex items-center space-x-3 border-b ${
-            notification.type === 'success'
+          <div className={`p-4 text-xs flex items-center space-x-3 border-b ${notification.type === 'success'
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
               : notification.type === 'info'
                 ? 'bg-blue-50 text-blue-800 border-blue-200'
                 : 'bg-rose-50 text-rose-800 border-rose-200'
-          }`}>
+            }`}>
             {notification.type === 'success'
               ? <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
               : <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
@@ -976,7 +975,7 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
             <div className="py-16 text-center text-slate-400 space-y-2">
               <Filter className="w-10 h-10 mx-auto opacity-40 text-blue-900" />
               <p className="text-xs font-semibold">
-                Veuillez sélectionner une Classe, une Matière et un Trimestre pour afficher la grille.
+              Veuillez sélectionner une Classe, une Matière et une Séquence pour afficher la grille.
               </p>
             </div>
 
@@ -1041,11 +1040,10 @@ export const GradeEntrySheet: React.FC<GradeEntrySheetProps> = ({
                   return (
                     <tr
                       key={student.id_eleve}
-                      className={`${
-                        index % 2 === 0
+                      className={`${index % 2 === 0
                           ? 'bg-white'
                           : 'bg-slate-50/70'
-                      } hover:bg-amber-50/40 transition-colors`}
+                        } hover:bg-amber-50/40 transition-colors`}
                     >
                       <td className="p-3.5 text-center text-slate-500 font-mono font-bold">
                         {index + 1}

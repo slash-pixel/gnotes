@@ -21,6 +21,7 @@ interface DashboardRow {
   coefficient: number;
   trimestre: number;
   sequence: number;
+  libelle_partie: string;
   effectif: number;
   notes_saisies: number;
   statut: 'verrouille' | 'brouillon';
@@ -62,16 +63,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
         if (cancelled) return;
         setData(res);
         setError(null);
-} catch (err: unknown) {
-  if (cancelled) return;
+      } catch (err: unknown) {
+        if (cancelled) return;
 
-  const message = err instanceof Error
-    ? err.message
-    : 'Erreur lors du chargement du tableau de bord.';
+        const message = err instanceof Error
+          ? err.message
+          : 'Erreur lors du chargement du tableau de bord.';
 
-  // Afficher l'erreur sans déconnecter automatiquement l'administrateur.
-  setError(message);
-} finally {
+        // Afficher l'erreur sans déconnecter automatiquement l'administrateur.
+        setError(message);
+      } finally {
         if (!cancelled) setLoading(false);
       }
     }
@@ -246,7 +247,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                   <th className="p-3 font-bold">Classe</th>
                   <th className="p-3 font-bold">Matière</th>
                   <th className="p-3 font-bold hidden lg:table-cell">Enseignant</th>
-                  <th className="p-3 font-bold text-center">Séquence</th>
+                  <th className="p-3 font-bold text-center">Période / Évaluation</th>
                   <th className="p-3 font-bold">Notes saisies</th>
                   <th className="p-3 font-bold">Statut</th>
                   <th className="p-3 font-bold hidden xl:table-cell">Nom du fichier</th>
@@ -266,7 +267,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                         <span className="text-slate-400"> (coef {r.coefficient})</span>
                       </td>
                       <td className="p-3 hidden lg:table-cell text-slate-600">{r.enseignant}</td>
-                      <td className="p-3 text-center whitespace-nowrap">T{r.trimestre} / S{r.sequence}</td>
+                      <td className="p-3 text-center whitespace-nowrap">
+                        <div className="font-semibold">
+                          Trimestre {r.trimestre} / Séquence {r.sequence}
+                        </div>
+                        <div className="text-slate-500 text-[10px]">
+                          {r.libelle_partie}
+                        </div>
+                      </td>
                       <td className="p-3 min-w-36">
                         <div className="flex items-center gap-2">
                           <div className="h-1.5 flex-1 bg-slate-200 rounded-full overflow-hidden">
